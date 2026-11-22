@@ -29,6 +29,14 @@ def moneda(valor, moneda_: str = "ARS", decimales: int = 2) -> str:
     return f"{simbolo} {fmt(valor, f',.{decimales}f')}"
 
 
+OCULTO = "••••••"
+
+
+def moneda_oculta(moneda_: str = "ARS") -> str:
+    """Monto tapado por el ojito ('$ ••••••'): se ve la moneda, no la cifra."""
+    return f"{'US$' if moneda_ == 'USD' else '$'} {OCULTO}"
+
+
 def pct(valor, decimales: int = 2, signo: bool = False) -> str:
     """0.1234 -> '12,34 %'."""
     return fmt(valor, f"{'+' if signo else ''}.{decimales}%")

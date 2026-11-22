@@ -9,7 +9,15 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from app_helpers import mostrar_ccl_sidebar, mostrar_frescura, obtener_evolucion, require_login, tarjeta_alerta
+from app_helpers import (
+    formato_moneda,
+    montos_ocultos,
+    mostrar_ccl_sidebar,
+    mostrar_frescura,
+    obtener_evolucion,
+    require_login,
+    tarjeta_alerta,
+)
 from config.settings import settings
 from core.portfolio.evolucion import referencias
 from core.viz import charts, formato
@@ -73,13 +81,13 @@ rend_bench = (refs[bench].dropna().iloc[-1] / 100 - 1) if bench in refs and refs
 rend_dolar = (refs["Dólar CCL"].iloc[-1] / 100 - 1) if "Dólar CCL" in refs else None
 
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Valor hoy", formato.moneda(r["valor_final"], moneda, dec),
+k1.metric("Valor hoy", formato_moneda(r["valor_final"], moneda, dec),
           help="Cantidades de hoy × último precio de BCBA.")
 k2.metric("Plata que pusiste" if not recortado else f"Aportes netos ({nombre_periodo.lower()})",
-          formato.moneda(r["aportes_netos"], moneda, dec),
+          formato_moneda(r["aportes_netos"], moneda, dec),
           help="Compras (con comisión) menos ventas. Sin cuenta de efectivo: una venta cuenta como plata que sacaste."
-               + ("" if not recortado else f" El período arranca con {formato.moneda(r['valor_inicial'], moneda, dec)} en la cartera."))
-k3.metric("Ganancia por mercado", formato.moneda(r["ganancia"], moneda, dec),
+               + ("" if not recortado else f" El período arranca con {formato_moneda(r['valor_inicial'], moneda, dec)} en la cartera."))
+k3.metric("Ganancia por mercado", formato_moneda(r["ganancia"], moneda, dec),
           delta=formato.pct(r["ganancia"] / (r["valor_inicial"] + max(r["aportes_netos"], 0)), 1, signo=True)
           if (r["valor_inicial"] + max(r["aportes_netos"], 0)) > 0 else None,
           help="Valor final − valor inicial − aportes netos: lo que ganaste (o perdiste) por los precios, no por poner plata.")
@@ -112,14 +120,21 @@ if veredictos:
 st.divider()
 aportes_linea = d[f"aportes_{m}"] - (d[f"aportes_{m}"].iloc[0] - r["valor_inicial"] if recortado else 0)
 ganancia = r["ganancia"]
-titulo_valor = (
-    f"{'Ganaste' if ganancia >= 0 else 'Perdiste'} {formato.moneda(abs(ganancia), moneda, dec)} "
-    f"sobre {formato.moneda(r['valor_inicial'] + r['aportes_netos'], moneda, dec)} puestos"
-)
+ocultos = montos_ocultos()
+if ocultos:
+    # Sin montos, el título dice lo mismo en %: cuánto ganó la plata puesta.
+    titulo_valor = (f"{'Ganaste' if ganancia >= 0 else 'Perdiste'} {formato.pct(abs(ganancia) / base_ganancia, 1)} "
+                    "sobre la plata puesta") if base_ganancia > 0 else "Valor de la cartera vs. plata puesta"
+else:
+    titulo_valor = (
+        f"{'Ganaste' if ganancia >= 0 else 'Perdiste'} {formato_moneda(abs(ganancia), moneda, dec)} "
+        f"sobre {formato_moneda(r['valor_inicial'] + r['aportes_netos'], moneda, dec)} puestos"
+    )
 st.markdown("##### " + titulo_valor.replace("$", r"\$"))  # sin escapar, "$ … $" se lee como LaTeX
 st.caption("Línea punteada: la plata que pusiste (en el período, arranca con el valor inicial). "
            "▲ compra · ▼ venta: pasá el mouse para ver el detalle.")
-st.plotly_chart(charts.valor_vs_aportes(d[f"valor_{m}"], aportes_linea, evo.operaciones, moneda), width="stretch")
+fig_valor = charts.valor_vs_aportes(d[f"valor_{m}"], aportes_linea, evo.operaciones, moneda)
+st.plotly_chart(charts.ocultar_montos(fig_valor) if ocultos else fig_valor, width="stretch")
 
 # ---------------- Gráfico 2: rendimiento vs referencias ----------------
 indice = evo.indice(moneda, desde)
@@ -154,8 +169,7 @@ if not pesos.empty and pesos.iloc[-1].sum() > 0:
 # ---------------- Detalle ----------------
 with st.expander("Ver las operaciones"):
     ops = evo.operaciones.sort_values("fecha", ascending=False)
-    st.dataframe(
-        pd.DataFrame({
+    tabla_ops = pd.DataFrame({
             "Fecha": ops["fecha_original"],
             "Ticker": ops["ticker"],
             "Operación": ops["accion"].str.capitalize(),
@@ -164,7 +178,11 @@ with st.expander("Ver las operaciones"):
             "Moneda": ops["moneda"],
             "Flujo $": ops["monto_ars"],
             "Flujo US$": ops["monto_usd"],
-        }),
+        })
+    if ocultos:
+        tabla_ops = tabla_ops.drop(columns=["Cantidad", "Flujo $", "Flujo US$"])
+    st.dataframe(
+        tabla_ops,
         hide_index=True, width="stretch",
         column_config={
             "Fecha": st.column_config.DateColumn(format="DD/MM/YYYY"),

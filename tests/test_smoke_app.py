@@ -139,3 +139,27 @@ def test_paginas_con_el_almacen_cargado_por_el_etl(entorno, pagina):
     assert not at.exception, f"{pagina}: {[e.value for e in at.exception]}"
     assert not [e.value for e in at.error if "falló al cargar" in e.value]
     assert data_providers.almacen.estado()["tickers"] > 0
+
+
+@pytest.mark.parametrize("pagina", ["1_Dashboard.py", "2_Cartera.py", "13_Evolucion.py"])
+def test_ojito_tapa_los_montos(entorno, pagina):
+    """Con el ojito activo no se ve ningún monto de la cartera en los KPIs: solo '••••••' y los %."""
+    from core.viz.formato import OCULTO
+
+    at = _logueado(AppTest.from_file(str(RAIZ / "app.py"), default_timeout=TIMEOUT))
+    at.session_state["ocultar_montos"] = True
+    at.run()
+    at.switch_page(f"pages/{pagina}").run()
+    assert not at.exception, f"{pagina}: {[e.value for e in at.exception]}"
+    # El CCL del sidebar es un dato de mercado, no plata del usuario: queda visible.
+    montos = [m for m in at.metric if m.value.startswith(("$", "US$")) and not m.label.startswith("CCL")]
+    assert montos, "la página no dibujó ningún KPI en plata"
+    assert all(OCULTO in m.value for m in montos), [m.value for m in montos]
+
+
+def test_boton_ojito_alterna(entorno):
+    at = _logueado(AppTest.from_file(str(RAIZ / "app.py"), default_timeout=TIMEOUT)).run()
+    at.button(key="boton_ojito").click().run()
+    assert at.session_state["ocultar_montos"] is True
+    at.button(key="boton_ojito").click().run()
+    assert at.session_state["ocultar_montos"] is False

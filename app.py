@@ -13,7 +13,7 @@ import logging
 import streamlit as st
 
 import app_style
-from app_helpers import configurar_almacen
+from app_helpers import boton_ocultar_montos, configurar_almacen
 from config.logging_config import setup_logging
 from config.settings import settings
 from core.auth.auth_service import render_login, render_logout_button
@@ -56,6 +56,7 @@ with st.sidebar:
     app_style.sidebar_header(st)
     st.markdown(f"👤 **{username}**")
     render_logout_button()
+    boton_ocultar_montos()
     st.divider()
 
 # Menú por secciones, en el orden en que se usa: mirar → cargar → analizar → decidir → ajustar.

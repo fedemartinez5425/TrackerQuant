@@ -419,3 +419,12 @@ def composicion_en_el_tiempo(pesos: pd.DataFrame, titulo: str = "", max_series: 
     fig.update_yaxes(range=[0, 100], ticksuffix=" %")
     fig.update_xaxes(tickformat="%m/%Y", dtick="M1")
     return fig
+
+
+def ocultar_montos(fig: go.Figure) -> go.Figure:
+    """Ojito activo: deja la forma del gráfico (sube, baja, cuánto se separan
+    las líneas) pero sin cifras: sin eje Y, sin anotaciones y sin hover."""
+    fig.update_yaxes(showticklabels=False, title=None)
+    fig.layout.annotations = ()
+    fig.update_traces(hoverinfo="skip", hovertemplate=None)
+    return fig

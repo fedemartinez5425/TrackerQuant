@@ -1,6 +1,13 @@
 import streamlit as st
 
-from app_helpers import formato_moneda, formato_pct, mostrar_ccl_sidebar, obtener_cartera_actual, require_login
+from app_helpers import (
+    formato_moneda,
+    formato_pct,
+    montos_ocultos,
+    mostrar_ccl_sidebar,
+    obtener_cartera_actual,
+    require_login,
+)
 from core.portfolio.portfolio_engine import cartera_a_dataframe, resumen_cartera
 from core.viz import charts, semaforos
 from core.viz.formato import fmt
@@ -21,6 +28,11 @@ FORMATOS_CARTERA = {
     "G/P US$": "US$ {:,.2f}",
     "G/P US$ %": "{:.1%}",
 }  # "Peso %" no: lo formatea su ProgressColumn
+# Con el ojito activo se sacan las columnas que dicen cuánta plata hay (los precios
+# unitarios y los % quedan: no revelan el tamaño de la cartera).
+COLUMNAS_PRIVADAS = [
+    "Cantidad", "Valor Actual", "Valor Invertido", "G/P $", "Invertido US$", "Valor Actual US$", "G/P US$",
+]
 REGLAS_CARTERA = {
     "Prima/Desc. %": "prima",
     "G/P $": "signo", "G/P %": "signo", "G/P US$": "signo", "G/P US$ %": "signo",
@@ -64,6 +76,8 @@ with col_tabla:
     ver_todo = st.toggle("Ver todas las columnas (precios, costo, US$)", value=False)
     if not ver_todo:
         df = df[["Ticker", "Señal", "Peso %", "Valor Actual", "G/P $", "G/P %", "G/P US$", "G/P US$ %"]]
+    if montos_ocultos():
+        df = df.drop(columns=[c for c in COLUMNAS_PRIVADAS if c in df.columns])
     st.dataframe(
         semaforos.tabla(df, FORMATOS_CARTERA, REGLAS_CARTERA),
         width="stretch",

@@ -189,9 +189,39 @@ def avisar_excluidos(historicos: pd.DataFrame) -> None:
         )
 
 
-def formato_moneda(valor: float | None, moneda: str = "ARS") -> str:
-    """Formato argentino: $ 1.234.567,89 (ver core/viz/formato.py)."""
-    return formato.moneda(valor, moneda)
+_CLAVE_OCULTAR = "ocultar_montos"
+
+
+def montos_ocultos() -> bool:
+    """True si el usuario tocó el ojito: los montos de SU plata se tapan y
+    quedan solo las variaciones en %. Vive en la sesión (sobrevive al cambiar
+    de página, no al cerrar el navegador)."""
+    return bool(st.session_state.get(_CLAVE_OCULTAR, False))
+
+
+def _alternar_montos() -> None:
+    st.session_state[_CLAVE_OCULTAR] = not montos_ocultos()
+
+
+def boton_ocultar_montos() -> None:
+    """El ojito de las apps financieras. Se dibuja una vez, en el sidebar (app.py)."""
+    oculto = montos_ocultos()
+    st.button(
+        "Mostrar montos" if oculto else "Ocultar montos",
+        icon=":material/visibility_off:" if oculto else ":material/visibility:",
+        on_click=_alternar_montos, width="stretch", key="boton_ojito",
+        help="Tapa cuánta plata tenés y cuánto ganaste; quedan las variaciones en %. "
+        "Útil para mostrar la pantalla o grabarla.",
+    )
+
+
+def formato_moneda(valor: float | None, moneda: str = "ARS", decimales: int = 2, privado: bool = True) -> str:
+    """Formato argentino: $ 1.234.567,89 (ver core/viz/formato.py).
+    privado=True: es plata del usuario y el ojito la tapa. Para precios de
+    mercado (CCL, 1 unidad de un candidato) pasar privado=False."""
+    if privado and valor is not None and montos_ocultos():
+        return formato.moneda_oculta(moneda)
+    return formato.moneda(valor, moneda, decimales)
 
 
 def formato_pct(valor: float | None) -> str:

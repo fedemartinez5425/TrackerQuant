@@ -23,3 +23,21 @@ def test_estilo_para_styler():
     assert f.estilo("{:+.2%}")(0.0123) == "+1,23 %"
     assert f.estilo("{:.1%}")(None) == "—"
     assert f.estilo("{:.1%}")("texto") == "texto"
+
+
+def test_moneda_oculta_muestra_la_moneda_pero_no_la_cifra():
+    assert f.moneda_oculta() == f"$ {f.OCULTO}"
+    assert f.moneda_oculta("USD") == f"US$ {f.OCULTO}"
+    assert not any(c.isdigit() for c in f.moneda_oculta())
+
+
+def test_ocultar_montos_saca_cifras_del_grafico():
+    import pandas as pd
+
+    from core.viz import charts
+
+    idx = pd.date_range("2026-01-01", periods=5)
+    fig = charts.ocultar_montos(charts.valor_vs_aportes(pd.Series([1, 2, 3, 4, 5.0], idx), pd.Series(1.0, idx)))
+    assert fig.layout.yaxis.showticklabels is False
+    assert not fig.layout.annotations
+    assert all(t.hoverinfo == "skip" for t in fig.data)

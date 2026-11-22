@@ -39,7 +39,7 @@ no recomienda comprar nada, muestra el impacto cuantitativo y advierte que es un
 .venv\Scripts\Activate.ps1          # si falla: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 pip install -r requirements-dev.txt  # = requirements.txt (versiones exactas) + pytest + pyflakes
 streamlit run app.py                 # local usa CSV en data/ salvo que haya secrets de gsheets
-pytest -q tests                      # 197 tests, sin red (incluye smoke test de todas las páginas)
+pytest -q tests                      # 203 tests, sin red (incluye smoke test de todas las páginas)
 python -m pyflakes app.py app_helpers.py app_style.py core pages scripts
 python scripts/etl_precios.py --dry-run   # ETL contra Yahoo real, sin escribir nada
 ```
@@ -177,6 +177,11 @@ Las páginas no deben tener lógica de negocio: llaman a `core/`. `core/` no imp
   **Rojo solo para alertas** (lo que supera un umbral), nunca decorativo.
 - **Accesibilidad**: el color nunca es la única señal (ícono + texto, `tarjeta_alerta`); texto con
   contraste AA (`TEXT_MUTED` es solo para líneas); foco visible con teclado; `help=` en métricas.
+- **Ojito (ocultar montos)**: botón en el sidebar (`boton_ocultar_montos`, flag en
+  `st.session_state["ocultar_montos"]`). `formato_moneda` devuelve `$ ••••••` si está activo: todo
+  monto de la plata del usuario pasa por ahí; precios de mercado (CCL, 1 unidad) con `privado=False`.
+  Tablas: sacar columnas de montos y cantidades; gráficos en plata: `charts.ocultar_montos(fig)`.
+  Los % siempre quedan visibles.
 - **Botones**: un primario por pantalla, verbos concretos, `st.dialog` de confirmación para lo
   irreversible (reverso). Nunca `st.success` justo antes de `st.rerun()` (no se ve): usar
   `avisar_despues_del_rerun`.

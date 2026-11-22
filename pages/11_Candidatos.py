@@ -213,7 +213,7 @@ ranking["unidades"] = [unidades_para_peso(precios[t], valor_cartera, peso_objeti
 for t, peso_unidad in ranking["peso_1_unidad"].items():
     if peso_unidad is not None and peso_unidad > peso_objetivo:
         st.error(
-            f"**{t}**: 1 unidad ({formato_moneda(precios[t])}) ya es el {formato_pct(peso_unidad)} de la cartera, "
+            f"**{t}**: 1 unidad ({formato_moneda(precios[t], privado=False)}) ya es el {formato_pct(peso_unidad)} de la cartera, "
             f"más que el {formato_pct(peso_objetivo)} objetivo. No podés llegar a ese peso sin pasarte."
         )
 
