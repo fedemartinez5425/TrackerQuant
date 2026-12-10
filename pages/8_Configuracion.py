@@ -12,7 +12,7 @@ from core.viz.formato import fmt
 username = require_login()
 repo = get_repository()
 
-st.title("⚙️ Configuración")
+st.title("Configuración")
 
 st.subheader("Storage backend")
 estado = get_backend_status()

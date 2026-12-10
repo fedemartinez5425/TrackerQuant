@@ -8,7 +8,7 @@ from core.risk.summary import calcular_resumen_riesgo
 
 username = require_login()
 
-st.title("📄 Reporte Ejecutivo")
+st.title("Reporte")
 st.caption(
     "Diagnóstico y recomendaciones generadas por reglas cuantitativas a partir de tu cartera actual — "
     "pensado como punto de partida para llevar a una IA (o a tu propia research) y profundizar."

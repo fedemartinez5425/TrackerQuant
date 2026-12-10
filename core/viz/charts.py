@@ -14,42 +14,41 @@ from core.viz import formato
 from core.viz import palette as p
 
 
-def donut_exposicion(pesos: dict[str, float], titulo: str = "", umbral_alerta: float | None = None) -> go.Figure:
-    """Donut de exposición por posición, con etiqueta de % en cada segmento.
-    Las posiciones que superan `umbral_alerta` van en rojo, y el centro
-    muestra el dato relevante: la posición más grande."""
+def barras_peso(pesos: dict[str, float], umbral_alerta: float | None = None, titulo: str = "") -> go.Figure:
+    """Peso de cada posición en barras horizontales, de mayor a menor, con la
+    línea del umbral de concentración. Reemplaza al donut: con más de 5
+    posiciones los segmentos no se comparan a ojo y las barras sí.
+    Las que superan `umbral_alerta` van en rojo y con ⚠ en la etiqueta
+    (el color nunca es la única señal)."""
     items = sorted(pesos.items(), key=lambda kv: kv[1], reverse=True)
-    labels = [k for k, _ in items]
-    values = [v for _, v in items]
-    colores = (p.CHART_SEQUENCE * ((len(labels) // len(p.CHART_SEQUENCE)) + 1))[: len(labels)]
-    if umbral_alerta is not None:
-        colores = [p.DANGER if v > umbral_alerta else c for c, v in zip(colores, values)]
+    cats = [k for k, _ in items]
+    vals = [v for _, v in items]
+    alerta = [umbral_alerta is not None and v > umbral_alerta for v in vals]
+    colores = [p.DANGER if a else p.ACCENT for a in alerta]
+    textos = [f"{'⚠ ' if a else ''}{formato.pct(v, 1)}" for v, a in zip(vals, alerta)]
 
     fig = go.Figure(
-        data=[
-            go.Pie(
-                labels=labels,
-                values=values,
-                hole=0.62,
-                marker=dict(colors=colores, line=dict(color=p.BG_DARK, width=2)),
-                textinfo="label+percent",
-                textfont=dict(family=p.FONT_FAMILY, color=p.TEXT_PRIMARY, size=12),
-                hovertemplate="%{label}: %{percent}<extra></extra>",
-                sort=False,
-            )
-        ]
-    )
-    if labels:
-        mayor_color = p.DANGER if umbral_alerta is not None and values[0] > umbral_alerta else p.TEXT_PRIMARY
-        fig.add_annotation(
-            text=(
-                f"<b>{formato.pct(values[0], 0)}</b><br>"
-                f"<span style='font-size:11px;color={p.TEXT_SECONDARY}'>mayor: {labels[0]}</span>"
-            ),
-            showarrow=False,
-            font=dict(family=p.FONT_FAMILY_DISPLAY, size=20, color=mayor_color),
+        go.Bar(
+            x=vals, y=cats, orientation="h",
+            marker=dict(color=colores, line=dict(width=0), cornerradius=4),
+            text=textos, textposition="outside", cliponaxis=False,
+            textfont=dict(family=p.FONT_FAMILY_MONO, color=p.TEXT_PRIMARY, size=p.TIPO_XS),
+            hovertemplate="%{y}: %{text} de la cartera<extra></extra>",
         )
-    fig.update_layout(**p.plotly_layout_defaults(altura=320), showlegend=False, title=titulo)
+    )
+    tope = max([*vals, umbral_alerta or 0], default=1) or 1
+    if umbral_alerta is not None:
+        fig.add_vline(
+            x=umbral_alerta, line_dash="dash", line_color=p.TEXT_SECONDARY, line_width=1,
+            annotation_text=f"límite {formato.pct(umbral_alerta, 0)}", annotation_position="top",
+            annotation_font=dict(family=p.FONT_FAMILY_MONO, color=p.TEXT_SECONDARY, size=p.TIPO_XS),
+        )
+    fig.update_layout(
+        **p.plotly_layout_defaults(altura=max(p.ALTO_CHICO, 34 * len(cats) + 60)), title=titulo, showlegend=False,
+        bargap=0.35,
+    )
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    fig.update_xaxes(showticklabels=False, showgrid=False, zeroline=False, range=[0, tope * 1.3])
     return fig
 
 
@@ -228,7 +227,9 @@ def linea_multi(df: pd.DataFrame, titulo: str = "") -> go.Figure:
     """Múltiples series normalizadas (ej. históricos base 100), con la paleta
     categórica de la marca en vez de los colores default de Plotly."""
     fig = go.Figure()
-    colores = (p.CHART_SEQUENCE * ((len(df.columns) // len(p.CHART_SEQUENCE)) + 1))[: len(df.columns)]
+    # Orden fijo y sin ciclar: más allá de la paleta, las series van en gris.
+    colores = [p.CHART_SEQUENCE[i] if i < len(p.CHART_SEQUENCE) else p.CHART_OTROS for i in range(len(df.columns))]
+    finales = []  # (y, x, columna, color) del último dato de cada serie
     for col, color in zip(df.columns, colores):
         fig.add_trace(
             go.Scatter(
@@ -238,15 +239,32 @@ def linea_multi(df: pd.DataFrame, titulo: str = "") -> go.Figure:
             )
         )
         serie = df[col].dropna()
-        if not serie.empty:  # etiqueta de dato al final de cada línea
-            fig.add_annotation(
-                x=serie.index[-1], y=serie.iloc[-1], text=f"{col} {formato.fmt(serie.iloc[-1], '.0f')}",
-                showarrow=False, xanchor="left", xshift=6,
-                font=dict(family=p.FONT_FAMILY_MONO, color=color, size=11),
-            )
+        if not serie.empty:
+            finales.append((float(serie.iloc[-1]), serie.index[-1], col, color))
+    # Etiqueta de dato al final de cada línea, separadas para que no se pisen.
+    finales.sort(key=lambda f: f[0])
+    for (y, x, col, color), y_etiqueta in zip(finales, _separar([f[0] for f in finales], df)):
+        fig.add_annotation(
+            x=x, y=y_etiqueta,
+            text=f"<span style='color:{color}'>●</span> {col} {formato.fmt(y, '.0f')}",
+            showarrow=False, xanchor="left", xshift=6,
+            font=dict(family=p.FONT_FAMILY_MONO, color=p.TEXT_PRIMARY, size=p.TIPO_XS),
+        )
     fig.update_layout(**p.plotly_layout_defaults(altura=340), title=titulo)
     fig.update_layout(margin=dict(l=10, r=90, t=40, b=10))
     return fig
+
+
+def _separar(ys: list[float], df: pd.DataFrame, fraccion: float = 0.05) -> list[float]:
+    """Corre hacia arriba las etiquetas (ys ordenados de menor a mayor) que
+    quedan a menos de `fraccion` del rango del gráfico, para que no se pisen."""
+    valores = pd.Series(df.to_numpy(dtype=float).ravel()).dropna()
+    rango = float(valores.max() - valores.min()) if not valores.empty else 0.0
+    gap = (rango or 1.0) * fraccion
+    salida: list[float] = []
+    for y in ys:
+        salida.append(max(y, salida[-1] + gap) if salida else y)
+    return salida
 
 
 def cono_forecast(
@@ -397,7 +415,7 @@ def valor_vs_aportes(
     return fig
 
 
-def composicion_en_el_tiempo(pesos: pd.DataFrame, titulo: str = "", max_series: int = 7) -> go.Figure:
+def composicion_en_el_tiempo(pesos: pd.DataFrame, titulo: str = "", max_series: int = len(p.CHART_SEQUENCE)) -> go.Figure:
     """Áreas apiladas al 100 % con el peso de cada activo día por día. El color
     sigue al ticker (orden por peso promedio, fijo para el período) y más allá
     de `max_series` se agrupa en "Otros"."""
@@ -409,7 +427,7 @@ def composicion_en_el_tiempo(pesos: pd.DataFrame, titulo: str = "", max_series: 
         orden = principales + ["Otros"]
     fig = go.Figure()
     for i, col in enumerate(orden):
-        color = p.CHART_SEQUENCE[i % len(p.CHART_SEQUENCE)] if col != "Otros" else p.TEXT_MUTED
+        color = p.CHART_OTROS if col == "Otros" or i >= len(p.CHART_SEQUENCE) else p.CHART_SEQUENCE[i]
         fig.add_trace(go.Scatter(
             x=pesos.index, y=pesos[col] * 100, mode="lines", name=col, stackgroup="uno",
             line=dict(width=0.5, color=p.BG_DARK), fillcolor=color,

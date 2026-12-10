@@ -41,14 +41,14 @@ REGLAS_CARTERA = {
 username = require_login()
 mostrar_ccl_sidebar()
 
-st.title("💼 Cartera — Posiciones Actuales")
+st.title("Posiciones")
 st.caption("Costo promedio ponderado (no FIFO/LIFO), recalculado a partir de todas las transacciones. Valores en pesos ($ ARS).")
 
 posiciones = obtener_cartera_actual()
 
 if not posiciones:
     st.info("Todavía no cargaste ninguna transacción.")
-    st.page_link("pages/3_Transacciones.py", label="Cargar tu primera compra", icon="📝")
+    st.page_link("pages/3_Transacciones.py", label="Cargar tu primera compra", icon=":material/receipt_long:")
     st.stop()
 
 resumen = resumen_cartera(posiciones)
@@ -98,8 +98,8 @@ with col_tabla:
 with col_donut:
     pesos = {p.ticker: p.peso for p in posiciones if p.peso}
     if pesos:
-        st.plotly_chart(charts.donut_exposicion(pesos, umbral_alerta=semaforos.PESO_ALTO), width="stretch")
-        st.caption(f"En rojo: posiciones de más de {fmt(semaforos.PESO_ALTO, '.0%')} de la cartera.")
+        st.plotly_chart(charts.barras_peso(pesos, umbral_alerta=semaforos.PESO_ALTO), width="stretch")
+        st.caption(f"En rojo y con ⚠: posiciones de más de {fmt(semaforos.PESO_ALTO, '.0%')} de la cartera.")
 
 with st.expander("¿Cómo se calcula esto? (todo automático, sin cargar nada a mano)"):
     st.markdown(

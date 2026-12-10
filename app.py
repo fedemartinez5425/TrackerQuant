@@ -33,7 +33,7 @@ app_style.inject(st)
 def _pantalla_login() -> None:
     with st.sidebar:
         app_style.sidebar_header(st)
-    st.title("📊 Tracker Quant")
+    st.title("Tracker Quant")
     st.caption("Risk Analytics — CCL, precios e históricos automatizados vía yfinance. Sistema cerrado.")
     render_login()
 
@@ -54,35 +54,38 @@ username = st.session_state.get("name") or st.session_state.get("username", "usu
 # ---------------- Con sesión: header de marca ARRIBA del menú ----------------
 with st.sidebar:
     app_style.sidebar_header(st)
-    st.markdown(f"👤 **{username}**")
+    st.markdown(f":material/person: **{username}**")
     render_logout_button()
     boton_ocultar_montos()
     st.divider()
 
-# Menú por secciones, en el orden en que se usa: mirar → cargar → analizar → decidir → ajustar.
+# Menú por secciones, ordenado por la pregunta que te hacés: ¿cómo estoy? → ¿qué tengo? →
+# ¿cuánto riesgo corro? → ¿qué hago? → ajustes. Íconos Material (no emojis: los lectores de
+# pantalla leen el emoji en voz alta y en Windows se ven distinto en cada navegador).
 paginas = {
     "Resumen": [
-        st.Page("pages/1_Dashboard.py", title="Dashboard", icon="📊", default=True),
-        st.Page("pages/9_Reporte.py", title="Reporte", icon="📄"),
+        st.Page("pages/1_Dashboard.py", title="Dashboard", icon=":material/space_dashboard:", default=True),
+        st.Page("pages/9_Reporte.py", title="Reporte", icon=":material/summarize:"),
     ],
     "Mi cartera": [
-        st.Page("pages/2_Cartera.py", title="Posiciones", icon="💼"),
-        st.Page("pages/13_Evolucion.py", title="Evolución real", icon="📆"),
-        st.Page("pages/3_Transacciones.py", title="Transacciones", icon="📝"),
-        st.Page("pages/7_Importar_Broker.py", title="Importar del broker", icon="📥"),
+        st.Page("pages/2_Cartera.py", title="Posiciones", icon=":material/account_balance_wallet:"),
+        st.Page("pages/13_Evolucion.py", title="Evolución real", icon=":material/timeline:"),
+        st.Page("pages/3_Transacciones.py", title="Transacciones", icon=":material/receipt_long:"),
+        st.Page("pages/7_Importar_Broker.py", title="Importar del broker", icon=":material/upload_file:"),
     ],
     "Riesgo": [
-        st.Page("pages/5_Riesgo.py", title="Riesgo", icon="🛡️"),
-        st.Page("pages/6_Escenarios.py", title="Escenarios", icon="🕰️"),
-        st.Page("pages/10_Forecasting.py", title="Forecasting", icon="🔮"),
-        st.Page("pages/4_Historicos.py", title="Históricos", icon="📈"),
+        st.Page("pages/5_Riesgo.py", title="Riesgo", icon=":material/shield:"),
+        st.Page("pages/10_Forecasting.py", title="Forecasting", icon=":material/insights:"),
+        st.Page("pages/4_Historicos.py", title="Históricos", icon=":material/show_chart:"),
     ],
+    # Candidatos y Escenarios responden lo mismo: "¿qué pasa si compro X?".
     "Decidir": [
-        st.Page("pages/11_Candidatos.py", title="Candidatos", icon="🎯"),
+        st.Page("pages/11_Candidatos.py", title="Candidatos", icon=":material/target:"),
+        st.Page("pages/6_Escenarios.py", title="Escenarios", icon=":material/science:"),
     ],
     "Ajustes": [
-        st.Page("pages/8_Configuracion.py", title="Configuración", icon="⚙️"),
-        st.Page("pages/12_Estado.py", title="Estado del sistema", icon="🩺"),
+        st.Page("pages/8_Configuracion.py", title="Configuración", icon=":material/settings:"),
+        st.Page("pages/12_Estado.py", title="Estado del sistema", icon=":material/monitor_heart:"),
     ],
 }
 

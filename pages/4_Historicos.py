@@ -5,7 +5,7 @@ from core.viz import charts, formato
 
 username = require_login()
 
-st.title("📈 Históricos de Precios (USD equivalente)")
+st.title("Históricos de precios (USD)")
 st.caption(
     "Precios usados en todos los cálculos de riesgo: CEDEARs vía su ADR, acciones argentinas "
     "directas convertidas día por día con el CCL histórico. Todo en la misma moneda para que sea comparable. "
@@ -24,7 +24,7 @@ if historicos.empty:
     st.warning("No se pudo obtener histórico de precios en este momento.")
     st.stop()
 
-st.markdown("##### Evolución de precios (normalizado, base 100)")
+st.markdown("### Evolución de precios (normalizado, base 100)")
 normalizado = historicos.dropna() / historicos.dropna().iloc[0] * 100
 st.plotly_chart(charts.linea_multi(normalizado), width="stretch")
 

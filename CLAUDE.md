@@ -39,7 +39,7 @@ no recomienda comprar nada, muestra el impacto cuantitativo y advierte que es un
 .venv\Scripts\Activate.ps1          # si falla: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 pip install -r requirements-dev.txt  # = requirements.txt (versiones exactas) + pytest + pyflakes
 streamlit run app.py                 # local usa CSV en data/ salvo que haya secrets de gsheets
-pytest -q tests                      # 203 tests, sin red (incluye smoke test de todas las páginas)
+pytest -q tests                      # 207 tests, sin red (incluye smoke test de todas las páginas)
 python -m pyflakes app.py app_helpers.py app_style.py core pages scripts
 python scripts/etl_precios.py --dry-run   # ETL contra Yahoo real, sin escribir nada
 ```
@@ -59,8 +59,8 @@ versiones nuevas solo y rompía la app (spinner infinito, componentes que no car
 
 ```
 app.py                  entry point: st.navigation() por secciones (Resumen, Mi cartera, Riesgo,
-                        Decidir, Ajustes), login con navegación oculta, banner si Sheets cayó a
-                        CSV, configurar_almacen() y aislador de errores alrededor de pg.run()
+                        Decidir = Candidatos + Escenarios, Ajustes; íconos Material, no emojis),
+                        login con navegación oculta, banner si Sheets cayó a CSV, configurar_almacen() y aislador de errores alrededor de pg.run()
 app_helpers.py          helpers de UI + caches (st.cache_data, max_entries) + invalidar_caches() ·
                         impacto de la última operación · frescura de precios · tarjeta_alerta ·
                         avisar_despues_del_rerun (toast que sobrevive a st.rerun)
@@ -162,6 +162,17 @@ Las páginas no deben tener lógica de negocio: llaman a `core/`. `core/` no imp
 
 - Colores: `core/viz/palette.py` es la fuente única; `.streamlit/config.toml` repite la paleta
   para los widgets nativos (sliders, checkboxes, grilla de tablas).
+- **Paleta categórica** (`CHART_SEQUENCE`, 6 tonos: menta, azul, naranja, violeta, magenta, gris
+  claro): validada contra el fondo (≥ 3:1) y entre vecinos con simulación de daltonismo; sin rojo ni
+  amarillo (son de alertas). Orden fijo, **nunca ciclar**: de la 7.ª serie en adelante `CHART_OTROS`
+  o agrupar en "Otros". Hay test (`tests/test_charts.py`).
+- **Tamaños**: escala única en `palette.py` (`TIPO_XS` 12 · `SM` 14 · `MD` 16 · `LG` 20 · `XL` 24 ·
+  `XXL` 32 px) y alturas de gráficos (`ALTO_CHICO/MEDIO/GRANDE`); el CSS y Plotly la usan. No poner
+  tamaños sueltos en rem/px.
+- **Títulos**: `st.title` (h1) sin emoji, igual al nombre del menú; secciones h2; títulos de
+  gráficos y subsecciones `### ` (h3). Nunca `#####` (salta niveles para lectores de pantalla).
+- **Exposición por posición**: `charts.barras_peso` (barras con línea del límite y ⚠ en rojo), no donut.
+- Estilos de HTML propio en clases de `app_style.py` (ej. `df-banner-riesgo`), no `style=` inline.
 - `st.dataframe` dibuja en canvas: el CSS no llega a las celdas. Colores y formato van por
   `semaforos.tabla(df, formatos, reglas)` (Styler) o `st.column_config`.
 - Umbrales del semáforo en `core/viz/semaforos.py` (vol 25/40%, peso 15/25%, correlación

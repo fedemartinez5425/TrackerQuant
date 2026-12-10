@@ -10,7 +10,7 @@ from core.viz.formato import fmt
 
 username = require_login()
 
-st.title("📥 Importar desde el Broker")
+st.title("Importar del broker")
 st.caption(
     "Subí los CSV que exporta tu broker para automatizar la carga de transacciones y "
     "verificar que tu log coincida con lo que el broker dice que tenés. Para automatizar esto "

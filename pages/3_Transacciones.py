@@ -28,7 +28,7 @@ from core.viz.formato import fmt
 
 username = require_login()
 
-st.title("📝 Transacciones")
+st.title("Transacciones")
 st.caption(
     "Registro append-only: nunca se edita ni se borra una transacción, se reversa. "
     "El tipo/ratio de cada ticker se define UNA vez en 'Instrumentos' y se reusa siempre."

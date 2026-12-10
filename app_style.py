@@ -42,7 +42,11 @@ h1, h2, h3 {{
     letter-spacing: -0.01em;
     color: var(--text-primary) !important;
 }}
-h1 {{ font-weight: 700 !important; }}
+/* Escala única (core/viz/palette.py, TIPO_*): h1 página · h2 sección · h3 gráfico/subsección.
+   Antes los títulos de gráficos eran h5 (salto h1 -> h5, mal para lectores de pantalla). */
+h1 {{ font-weight: 700 !important; font-size: {p.TIPO_XXL}px !important; line-height: 1.2 !important; }}
+h2 {{ font-size: {p.TIPO_XL}px !important; line-height: 1.25 !important; }}
+h3 {{ font-size: {p.TIPO_LG}px !important; line-height: 1.3 !important; padding-top: 0.6rem !important; }}
 
 p, span, label, li, div {{ color: var(--text-primary); }}
 [data-testid="stCaptionContainer"], .stCaption, small {{ color: var(--text-secondary) !important; }}
@@ -91,7 +95,7 @@ p, span, label, li, div {{ color: var(--text-primary); }}
 .df-lockup span {{ color: var(--accent); }}
 .df-sublockup {{
     font-family: 'Inter', sans-serif;
-    font-size: 0.72rem;
+    font-size: {p.TIPO_XS}px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-secondary);
@@ -99,7 +103,7 @@ p, span, label, li, div {{ color: var(--text-primary); }}
 }}
 .df-footer-signature {{
     font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
+    font-size: {p.TIPO_XS}px;
     color: var(--text-secondary);
     text-align: center;
     line-height: 1.5;
@@ -117,19 +121,20 @@ p, span, label, li, div {{ color: var(--text-primary); }}
     transition: border-color 0.2s ease;
 }}
 [data-testid="stMetric"]:hover {{ border-color: rgba(0,232,168,0.35); }}
+/* Etiqueta de KPI: es lo que más se lee, así que va legible (14 px, sin mayúsculas forzadas). */
 [data-testid="stMetricLabel"] {{
     font-family: 'Inter', sans-serif;
     font-weight: 600;
     color: var(--text-secondary) !important;
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: {p.TIPO_SM}px;
 }}
+[data-testid="stMetricLabel"] p {{ font-size: {p.TIPO_SM}px !important; }}
 [data-testid="stMetricValue"] {{
     font-family: 'Space Grotesk', sans-serif !important;
     font-weight: 700 !important;
     color: var(--text-primary) !important;
-    font-size: 1.7rem !important;
+    /* Montos largos ("$ 12.345.678,90") no se cortan en pantallas medianas. */
+    font-size: clamp({p.TIPO_LG}px, 1.1rem + 0.8vw, 28px) !important;
 }}
 [data-testid="stMetricDelta"] {{ font-family: 'JetBrains Mono', monospace !important; }}
 
@@ -188,7 +193,7 @@ button[kind="primary"]:hover {{ filter: brightness(1.1); }}
     border-radius: 10px;
     overflow: hidden;
 }}
-[data-testid="stDataFrame"] * {{ font-family: 'JetBrains Mono', monospace !important; font-size: 0.85rem; }}
+[data-testid="stDataFrame"] * {{ font-family: 'JetBrains Mono', monospace !important; font-size: {p.TIPO_SM}px; }}
 
 /* ---------- Expander / Alerts / Divider ---------- */
 [data-testid="stExpander"] {{ background: var(--bg-panel); border: 1px solid var(--border-solid); border-radius: 10px; }}
@@ -207,15 +212,41 @@ input:focus-visible, textarea:focus-visible, [data-baseweb="select"]:focus-withi
     display: flex; gap: 0.6rem; align-items: flex-start;
     border: 1px solid var(--border-solid); border-left-width: 4px;
     border-radius: 10px; padding: 0.65rem 0.9rem; margin: 0 0 0.5rem 0;
-    background: var(--bg-panel); font-size: 0.95rem; line-height: 1.45;
+    background: var(--bg-panel); font-size: {p.TIPO_MD}px; line-height: 1.45;
 }}
 .df-alerta-alto {{ border-left-color: var(--danger); background: rgba(255, 92, 108, 0.08); }}
 .df-alerta-medio {{ border-left-color: var(--warning); background: rgba(255, 194, 75, 0.06); }}
 .df-alerta-bajo {{ border-left-color: var(--success); }}
-.df-alerta-icono {{ font-size: 1rem; line-height: 1.45; }}
+.df-alerta-icono {{ font-size: {p.TIPO_MD}px; line-height: 1.45; }}
 .df-alerta b {{ color: var(--text-primary); }}
-.df-frescura {{ font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-secondary); }}
+.df-frescura {{ font-family: 'JetBrains Mono', monospace; font-size: {p.TIPO_SM}px; color: var(--text-secondary); }}
+
+/* ---------- Banner de riesgo del Dashboard (el color llega por --color-semaforo) ---------- */
+.df-banner-riesgo {{
+    --color-semaforo: var(--text-secondary);
+    background: color-mix(in srgb, var(--color-semaforo) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-semaforo) 33%, transparent);
+    border-radius: 12px; padding: 0.75rem 1.1rem; margin: 0.4rem 0 0.8rem 0;
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: space-between; align-items: center;
+}}
+.df-banner-titulo {{
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: {p.TIPO_LG}px;
+    color: var(--color-semaforo);
+}}
+.df-banner-nota {{ color: var(--text-secondary); font-size: {p.TIPO_SM}px; margin-left: 8px; }}
+.df-banner-dato {{ font-family: 'JetBrains Mono', monospace; color: var(--text-secondary); font-size: {p.TIPO_SM}px; }}
 .df-frescura-alerta {{ color: var(--warning); }}
+
+/* ---------- Accesibilidad: sin animaciones si el sistema lo pide ---------- */
+@media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{ transition: none !important; animation: none !important; scroll-behavior: auto !important; }}
+}}
+
+/* ---------- Celular: áreas táctiles de 44 px ---------- */
+@media (max-width: 640px) {{
+    .stButton > button, [data-testid="stFormSubmitButton"] button, .stTextInput input,
+    .stNumberInput input, .stDateInput input {{ min-height: 44px; }}
+}}
 
 /* ---------- Chrome de Streamlit ---------- */
 footer {{ visibility: hidden; }}

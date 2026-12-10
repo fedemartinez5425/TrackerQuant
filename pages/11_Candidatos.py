@@ -32,7 +32,7 @@ from core.viz.formato import fmt
 username = require_login()
 mostrar_ccl_sidebar()
 
-st.title("🎯 Candidatos")
+st.title("Candidatos")
 st.caption(
     f"Qué pasaría con la cartera si sumás un activo de tu watchlist. Todo en USD equivalente, "
     f"con {settings.HISTORY_PERIOD_DECISION} de historia y tasa libre de riesgo de "
@@ -258,7 +258,7 @@ st.caption(
 )
 
 # ==================== DETALLE ====================
-st.markdown("##### Antes / después")
+st.markdown("### Antes / después")
 elegido = st.selectbox("Candidato", list(ranking.index))
 detalle = evaluar_candidato(historicos, pesos, elegido, peso_objetivo, rf=rf)
 if detalle.get("error"):

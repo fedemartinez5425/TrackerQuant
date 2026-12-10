@@ -13,7 +13,7 @@ from core.viz.formato import fmt
 
 require_login()
 
-st.title("🩺 Estado del sistema")
+st.title("Estado del sistema")
 st.caption("Si la app anda lenta o no trae precios, empezá por acá.")
 
 

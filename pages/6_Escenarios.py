@@ -29,7 +29,7 @@ from core.viz.formato import fmt
 
 username = require_login()
 
-st.title("🕰️ Escenarios")
+st.title("Escenarios")
 st.caption("Explorá tu cartera fuera del presente: hacia atrás (qué riesgo tenías) o hacia un supuesto (qué pasaría si).")
 
 instrumentos = obtener_instrumentos()
@@ -60,7 +60,7 @@ with tab_historico:
         else:
             resumen_h = resumen_cartera(posiciones_historicas)
 
-            st.markdown(f"##### Composición al {fecha_corte}")
+            st.markdown(f"### Composición al {fecha_corte}")
             c1, c2, c3 = st.columns(3)
             c1.metric("Valor (con precios de HOY)", formato_moneda(resumen_h["valor_actual_total"]))
             c2.metric("Posiciones abiertas", resumen_h["cantidad_posiciones"])
@@ -92,7 +92,7 @@ with tab_historico:
                         settings.DEFAULT_BENCHMARK, settings.STRESS_SCENARIOS,
                     )
 
-                    st.markdown(f"##### Riesgo tal como era al {fecha_corte}")
+                    st.markdown(f"### Riesgo tal como era al {fecha_corte}")
                     d1, d2, d3, d4 = st.columns(4)
                     d1.metric("Semáforo", riesgo_h["semaforo"])
                     d2.metric("Volatilidad Anual.", formato_pct(riesgo_h["volatilidad_anualizada"]))
@@ -198,7 +198,7 @@ with tab_simulador:
         resumen_actual = resumen_cartera(posiciones_actuales)
         resumen_simulado = resumen_cartera(posiciones_simuladas)
 
-        st.markdown("##### Comparación: Cartera Actual vs. Escenario Simulado")
+        st.markdown("### Comparación: Cartera Actual vs. Escenario Simulado")
         col1, col2 = st.columns(2)
         col1.metric("Valor Actual (real)", formato_moneda(resumen_actual["valor_actual_total"]))
         col2.metric(
@@ -209,7 +209,7 @@ with tab_simulador:
         st.dataframe(cartera_a_dataframe(posiciones_simuladas), width="stretch", hide_index=True)
 
         st.divider()
-        st.markdown("##### Riesgo: Actual vs. Escenario")
+        st.markdown("### Riesgo: Actual vs. Escenario")
         pesos_actual = {p.ticker: p.peso for p in posiciones_actuales if p.peso}
         pesos_simulado = {p.ticker: p.peso for p in posiciones_simuladas if p.peso}
         historicos_simulado = obtener_historicos_riesgo(posiciones_simuladas)

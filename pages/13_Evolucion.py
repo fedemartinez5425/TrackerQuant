@@ -26,7 +26,7 @@ from core.viz import palette as p
 require_login()
 mostrar_ccl_sidebar()
 
-st.title("📆 Evolución real")
+st.title("Evolución real")
 st.caption("Tu cartera día por día con lo que tenías cada día, a partir de tus compras y ventas.")
 mostrar_frescura()
 
@@ -34,8 +34,8 @@ evo, precios = obtener_evolucion()
 if evo is None or evo.vacia:
     st.info("Todavía no hay operaciones: cargá o importá tus compras y la historia se arma sola.")
     c1, c2 = st.columns(2)
-    c1.page_link("pages/3_Transacciones.py", label="Cargar una compra a mano", icon="📝")
-    c2.page_link("pages/7_Importar_Broker.py", label="Importar el CSV del broker", icon="📥")
+    c1.page_link("pages/3_Transacciones.py", label="Cargar una compra a mano", icon=":material/receipt_long:")
+    c2.page_link("pages/7_Importar_Broker.py", label="Importar el CSV del broker", icon=":material/upload_file:")
     st.stop()
 
 # ---------------- Controles: una fila arriba de todo ----------------
@@ -130,7 +130,7 @@ else:
         f"{'Ganaste' if ganancia >= 0 else 'Perdiste'} {formato_moneda(abs(ganancia), moneda, dec)} "
         f"sobre {formato_moneda(r['valor_inicial'] + r['aportes_netos'], moneda, dec)} puestos"
     )
-st.markdown("##### " + titulo_valor.replace("$", r"\$"))  # sin escapar, "$ … $" se lee como LaTeX
+st.markdown("### " + titulo_valor.replace("$", r"\$"))  # sin escapar, "$ … $" se lee como LaTeX
 st.caption("Línea punteada: la plata que pusiste (en el período, arranca con el valor inicial). "
            "▲ compra · ▼ venta: pasá el mouse para ver el detalle.")
 fig_valor = charts.valor_vs_aportes(d[f"valor_{m}"], aportes_linea, evo.operaciones, moneda)
@@ -145,7 +145,7 @@ if not indice.empty:
         titulo += f" vs {bench} {formato.pct(rend_bench, 1, signo=True)}"
     if rend_dolar is not None:
         titulo += f" y dólar CCL {formato.pct(rend_dolar, 1, signo=True)}"
-    st.markdown(f"##### {titulo}")
+    st.markdown(f"### {titulo}")
     st.caption("Base 100 al inicio del período. Las compras y ventas no mueven la línea: solo los precios.")
     fig = charts.linea_multi(tabla)
     # Tu cartera en el color principal; las referencias en gris punteado.
@@ -161,7 +161,7 @@ if not pesos.empty and pesos.iloc[-1].sum() > 0:
     primero = pesos.iloc[0]
     mayor = ultimo.index[0]
     st.markdown(
-        f"##### Composición: hoy {mayor} pesa {formato.pct(ultimo.iloc[0], 0)}"
+        f"### Composición: hoy {mayor} pesa {formato.pct(ultimo.iloc[0], 0)}"
         + (f" (al inicio del período, {formato.pct(primero.get(mayor, 0), 0)})" if recortado else "")
     )
     st.plotly_chart(charts.composicion_en_el_tiempo(pesos), width="stretch")

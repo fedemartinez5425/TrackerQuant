@@ -30,15 +30,15 @@ from core.viz import semaforos
 require_login()
 mostrar_ccl_sidebar()
 
-st.title("📊 Dashboard")
+st.title("Dashboard")
 mostrar_frescura()
 
 posiciones = obtener_cartera_actual()
 if not posiciones:
     st.info("Todavía no cargaste ninguna transacción: cargá tu primera compra y el tablero se arma solo.")
     c1, c2 = st.columns(2)
-    c1.page_link("pages/3_Transacciones.py", label="Cargar una compra a mano", icon="📝")
-    c2.page_link("pages/7_Importar_Broker.py", label="Importar el CSV del broker", icon="📥")
+    c1.page_link("pages/3_Transacciones.py", label="Cargar una compra a mano", icon=":material/receipt_long:")
+    c2.page_link("pages/7_Importar_Broker.py", label="Importar el CSV del broker", icon=":material/upload_file:")
     st.stop()
 
 resumen = resumen_cartera(posiciones)
@@ -50,7 +50,7 @@ if historicos.empty:
         "No se pudo obtener histórico de precios en este momento para calcular el riesgo. "
         "Mirá **Estado del sistema** para ver si Yahoo o el almacén están caídos."
     )
-    st.page_link("pages/12_Estado.py", label="Ir a Estado del sistema", icon="🩺")
+    st.page_link("pages/12_Estado.py", label="Ir a Estado del sistema", icon=":material/monitor_heart:")
     st.stop()
 
 riesgo = calcular_resumen_riesgo(
@@ -62,17 +62,12 @@ avisar_excluidos(historicos)
 color_semaforo = p.color_semaforo(riesgo["semaforo"])
 st.markdown(
     f"""
-    <div role="status" style="background:{color_semaforo}18; border:1px solid {color_semaforo}55;
-    border-radius:12px; padding:0.75rem 1.1rem; margin:0.4rem 0 0.8rem 0; display:flex; flex-wrap:wrap;
-    gap:0.4rem 1rem; justify-content:space-between; align-items:center;">
+    <div role="status" class="df-banner-riesgo" style="--color-semaforo:{color_semaforo};">
         <div>
-            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem;
-            color:{color_semaforo};">Riesgo de la cartera: {riesgo['semaforo']}</span>
-            <span style="color:{p.TEXT_SECONDARY}; font-size:0.85rem; margin-left:8px;">
-            según volatilidad anual y concentración en las 2 posiciones más grandes</span>
+            <span class="df-banner-titulo">Riesgo de la cartera: {riesgo['semaforo']}</span>
+            <span class="df-banner-nota">según volatilidad anual y concentración en las 2 posiciones más grandes</span>
         </div>
-        <div style="font-family:'JetBrains Mono',monospace; color:{p.TEXT_SECONDARY}; font-size:0.85rem;">
-        {resumen['cantidad_posiciones']} posiciones</div>
+        <div class="df-banner-dato">{resumen['cantidad_posiciones']} posiciones</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -142,7 +137,7 @@ if impacto:
     operacion, filas = impacto
     simbolo = "US$" if operacion.moneda.value == "USD" else "$"
     st.markdown(
-        f"##### 🧾 Tu última operación: {operacion.accion.value.lower()} de {formato.fmt(operacion.cantidad, 'g')} "
+        f"### Tu última operación: {operacion.accion.value.lower()} de {formato.fmt(operacion.cantidad, 'g')} "
         f"{operacion.ticker} el {operacion.fecha:%d/%m/%Y} a {simbolo} {formato.fmt(operacion.precio, ',.2f')}"
     )
     if not filas or all(f.antes is None for f in filas):
@@ -210,27 +205,28 @@ with col_izq:
             f"Evolución (base 100): hoy {formato.fmt(indice.iloc[-1], '.1f')}"
             + (f", {formato.pct(caida, 1)} desde el máximo" if caida < -0.005 else ", en máximos")
         )
-        st.markdown(f"##### {titulo}")
+        st.markdown(f"### {titulo}")
         st.caption("Con los pesos de HOY aplicados a toda la historia (no es tu rendimiento real).")
         st.plotly_chart(charts.area_evolucion(indice), width="stretch")
-        st.page_link("pages/13_Evolucion.py", label="Ver tu evolución real (con tus compras y ventas)", icon="📆")
+        st.page_link("pages/13_Evolucion.py", label="Ver tu evolución real (con tus compras y ventas)", icon=":material/timeline:")
     else:
         st.info("Sin datos suficientes para graficar la evolución.")
 
 with col_der:
     sobre_umbral = [t for t, w in pesos.items() if w > semaforos.PESO_ALTO]
     st.markdown(
-        f"##### Exposición: {mayor.ticker} es el {formato.pct(mayor.peso, 0)}"
+        f"### Exposición: {mayor.ticker} es el {formato.pct(mayor.peso, 0)}"
         + (f" · 🔴 {len(sobre_umbral)} posición(es) > {formato.pct(semaforos.PESO_ALTO, 0)}" if sobre_umbral else "")
     )
-    st.plotly_chart(charts.donut_exposicion(pesos, umbral_alerta=semaforos.PESO_ALTO), width="stretch")
+    st.plotly_chart(charts.barras_peso(pesos, umbral_alerta=semaforos.PESO_ALTO), width="stretch")
+    st.caption(f"Peso de cada posición. En rojo y con ⚠: más de {formato.pct(semaforos.PESO_ALTO, 0)} de la cartera.")
 
 col_izq2, col_der2 = st.columns([1, 1])
 with col_izq2:
     retornos = riesgo["retorno_cartera"]
     if not retornos.empty:
         dias_negativos = (retornos < 0).mean()
-        st.markdown(f"##### Retornos diarios: {formato.pct(dias_negativos, 0)} de los días fueron negativos")
+        st.markdown(f"### Retornos diarios: {formato.pct(dias_negativos, 0)} de los días fueron negativos")
         st.plotly_chart(charts.histograma_retornos(retornos, var_pct=riesgo["var_95_pct"]), width="stretch")
         if riesgo["peor_dia_pct"] is not None:
             fecha = riesgo["peor_dia_fecha"]
@@ -244,7 +240,7 @@ with col_der2:
         # En rojo: activos que aportan al riesgo mucho más que lo que pesan.
         desproporcionados = {t for t, c in contrib.items() if pesos.get(t) and c > 1.5 * pesos[t]}
         st.markdown(
-            f"##### Riesgo: {top} aporta {formato.pct(contrib[top], 0)} con {formato.pct(pesos.get(top), 0)} del peso"
+            f"### Riesgo: {top} aporta {formato.pct(contrib[top], 0)} con {formato.pct(pesos.get(top), 0)} del peso"
         )
         st.plotly_chart(
             charts.barras_horizontales(
@@ -259,7 +255,7 @@ with col_der2:
         )
 
 st.caption(riesgo["lectura_diversificacion"])
-st.page_link("pages/9_Reporte.py", label="Ver el reporte completo con recomendaciones", icon="📄")
+st.page_link("pages/9_Reporte.py", label="Ver el reporte completo con recomendaciones", icon=":material/summarize:")
 
 # ==================== Snapshot (el ETL ya guarda uno por día) ====================
 st.divider()
@@ -268,7 +264,7 @@ with st.expander("📸 Guardar snapshot de hoy"):
         "El ETL diario ya guarda una foto automática cada día hábil. Usá este botón solo si querés "
         "una foto ahora (por ejemplo, justo después de operar)."
     )
-    if st.button("Guardar snapshot de hoy", type="primary"):
+    if st.button("Guardar snapshot de hoy"):
         from core.data_providers.ccl_provider import get_ccl_automatico
 
         ccl = get_ccl_automatico()

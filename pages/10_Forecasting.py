@@ -22,7 +22,7 @@ from core.viz.formato import fmt
 
 username = require_login()
 
-st.title("🔮 Forecasting")
+st.title("Forecasting")
 st.caption(
     "Modelo GARCH(1,1) para pronosticar volatilidad, y un cono de incertidumbre para el valor de "
     "cartera basado en esa volatilidad. No es un pronóstico de precios ni de dirección de mercado."
@@ -65,7 +65,7 @@ with tab_vol:
         )
         c3.metric("Promedio histórico", formato_pct(resumen_vol["vol_promedio_historico"]))
         c4.metric("Régimen actual", "")
-        st.markdown(f"##### {resumen_vol['regimen']}")
+        st.markdown(f"### {resumen_vol['regimen']}")
 
         st.plotly_chart(
             charts.linea_volatilidad_forecast(

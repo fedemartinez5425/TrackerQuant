@@ -18,7 +18,7 @@ from core.viz.formato import fmt
 
 username = require_login()
 
-st.title("🛡️ Riesgo")
+st.title("Riesgo")
 st.caption("Volatilidad, VaR/CVaR, correlación y escenarios de estrés — todo medido en USD equivalente para que CEDEARs y acciones argentinas sean comparables.")
 
 posiciones = obtener_cartera_actual()
@@ -58,11 +58,11 @@ with tab_var:
         help=f"Ocurrió el {peor_fecha.date() if hasattr(peor_fecha, 'date') else peor_fecha}" if peor_fecha is not None else None,
     )
 
-    st.markdown("##### Evolución de $100 invertidos con los pesos de HOY (USD equivalente)")
+    st.markdown("### Evolución de $100 invertidos con los pesos de HOY (USD equivalente)")
     if not indice.empty:
         st.plotly_chart(charts.area_evolucion(indice), width="stretch")
 
-    st.markdown("##### Distribución de Retornos Diarios")
+    st.markdown("### Distribución de Retornos Diarios")
     if not retorno_cartera.empty:
         st.plotly_chart(charts.histograma_retornos(retorno_cartera, var_pct=var_historico(retorno_cartera, 0.95)), width="stretch")
 
@@ -114,7 +114,7 @@ with tab_corr:
             help=f"🟢 ≤ {semaforos.CORR_MEDIA} diversifica · 🟡 hasta {semaforos.CORR_ALTA} · 🔴 > {semaforos.CORR_ALTA} se mueven juntas.",
         )
 
-        st.markdown(f"##### {lectura_diversificacion(corr_ponderada if corr_ponderada is not None else corr_simple)}")
+        st.markdown(f"### {lectura_diversificacion(corr_ponderada if corr_ponderada is not None else corr_simple)}")
         st.caption(
             "La ponderada pesa más la correlación entre tus posiciones más grandes: dos activos "
             "chicos correlacionados preocupan menos que si pasa entre tus dos posiciones top."
@@ -135,7 +135,7 @@ with tab_estres:
 
         col1, col2 = st.columns([2, 1])
         with col1:
-            st.markdown(f"##### Sensibilidad de cada activo al {settings.DEFAULT_BENCHMARK}")
+            st.markdown(f"### Sensibilidad de cada activo al {settings.DEFAULT_BENCHMARK}")
             if betas:
                 st.plotly_chart(
                     charts.barras_horizontales(list(betas.keys()), list(betas.values()), formato_pct=False),
@@ -145,7 +145,7 @@ with tab_estres:
             st.metric(f"Beta ponderado vs. {settings.DEFAULT_BENCHMARK}", f"{fmt(beta_cartera, ".2f")}" if beta_cartera is not None else "—")
 
         st.divider()
-        st.markdown("##### Escenarios de shock")
+        st.markdown("### Escenarios de shock")
         filas_estres = escenarios_estres(beta_cartera, resumen["valor_actual_total"], shocks=settings.STRESS_SCENARIOS)
         st.plotly_chart(charts.barras_escenarios_estres(filas_estres), width="stretch")
         df_escenarios = pd.DataFrame(filas_estres)
